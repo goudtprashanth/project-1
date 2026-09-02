@@ -7,8 +7,11 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        orbitron: ['Orbitron', 'sans-serif'],
-        rajdhani: ['Rajdhani', 'sans-serif'],
+        russo: ['"Russo One"', 'sans-serif'],
+        fredoka: ['"Fredoka"', 'sans-serif'],
+        bungee: ['"Bungee"', 'cursive'],
+        orbitron: ['"Orbitron"', 'sans-serif'],
+        rajdhani: ['"Rajdhani"', 'sans-serif'],
       },
     },
   },

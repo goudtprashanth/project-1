@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spidy Catcher - Play</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body class="game-page">
+    <!-- Music Player (YouTube iframe) -->
+    <div id="youtube-player" style="display:none;"></div>
+    
+    <!-- Load YouTube IFrame API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+    <div class="game-ui">
+        <div class="top-bar">
+            <div class="score-container">
+                <p>Score: <span id="current-score">0</span></p>
+                <p>High Score: <span id="high-score">0</span></p>
+            </div>
+            <div class="lives-container" id="lives-display">
+                ❤️❤️❤️
+            </div>
+            <button id="mute-btn" class="btn small">🔊</button>
+        </div>
+    </div>
+
+    <!-- The actual game rendering area -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Game Over Overlay -->
+    <div id="game-over-screen" class="hidden overlay">
+        <div class="card game-over-card">
+            <h1>Game Over</h1>
+            <p>Final Score: <span id="final-score">0</span></p>
+            <div class="buttons">
+                <button id="restart-btn" class="btn">Play Again</button>
+                <button id="leaderboard-btn" class="btn outline">Leaderboard</button>
+                <button id="logout-btn" class="btn outline danger">Logout</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Leaderboard Overlay -->
+    <div id="leaderboard-screen" class="hidden overlay">
+        <div class="card leaderboard-card">
+            <h2>Leaderboard</h2>
+            <ul id="leaderboard-list">
+                <!-- Populated by JS -->
+            </ul>
+            <button id="close-leaderboard-btn" class="btn outline">Close</button>
+        </div>
+    </div>
+
+    <!-- Hidden images for Canvas drawing -->
+    <img id="bg-img" src="{{ url_for('static', filename='assets/bg.jpg') }}" style="display:none;" onerror="this.src=''">
+    <img id="spider-img" src="{{ url_for('static', filename='assets/spider.jpg') }}" style="display:none;" onerror="this.src=''">
+    <img id="nest-img" src="{{ url_for('static', filename='assets/nest.jpg') }}" style="display:none;" onerror="this.src=''">
+    
+    <script src="{{ url_for('static', filename='js/game.js') }}"></script>
+</body>
+</html>

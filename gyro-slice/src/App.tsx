@@ -139,17 +139,17 @@ export const App: React.FC = () => {
         autoPlay
         className={`object-cover scale-x-[-1] transition-all duration-300 ${
           isCameraMode && viewState === 'setup'
-            ? 'absolute z-0 w-[440px] h-[240px] rounded-2xl top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'
+            ? 'absolute z-0 w-[320px] sm:w-[440px] h-[200px] sm:h-[240px] rounded-2xl top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2'
             : isCameraMode && viewState === 'playing'
-            ? 'absolute bottom-6 right-6 w-48 h-36 rounded-2xl border-2 border-cyan-500/50 shadow-[0_0_20px_rgba(6,182,212,0.3)] z-30 opacity-90 hover:opacity-100'
+            ? 'absolute bottom-3 sm:bottom-6 right-3 sm:right-6 w-28 sm:w-48 h-20 sm:h-36 rounded-2xl border-2 border-cyan-500/50 shadow-[0_0_20px_rgba(6,182,212,0.3)] z-30 opacity-90 hover:opacity-100'
             : 'hidden'
         }`}
       />
 
       {/* Camera In-Game PiP Badge */}
       {isCameraMode && viewState === 'playing' && (
-        <div className="absolute bottom-44 right-6 z-30 pointer-events-none bg-slate-900/90 border border-slate-800 px-3 py-1 rounded-xl text-[10px] font-mono flex items-center gap-1.5 text-cyan-400">
-          <Camera className="w-3 h-3 text-cyan-400 animate-pulse" />
+        <div className="absolute bottom-24 sm:bottom-44 right-3 sm:right-6 z-30 pointer-events-none bg-slate-900/90 border border-slate-800 px-2 sm:px-3 py-0.5 sm:py-1 rounded-xl text-[9px] sm:text-[10px] font-mono flex items-center gap-1.5 text-cyan-400">
+          <Camera className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-cyan-400 animate-pulse" />
           <span>{activeMode === 'finger' ? 'FINGER TRACKING' : 'NOSE TRACKING'}</span>
         </div>
       )}

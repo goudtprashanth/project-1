@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spidy Catcher</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <img src="{{ url_for('static', filename='assets/logo.jpg') }}" alt="Spidy Catcher Logo" class="logo" onerror="this.src='https://via.placeholder.com/300x100?text=Spidy+Catcher+Logo'">
+        
+        <h1 class="game-title">Spidy Catcher</h1>
+
+        <div class="card form-box hidden" id="login-box">
+            <h2>Login</h2>
+            <form id="login-form">
+                <input type="email" id="login-email" placeholder="Email" required>
+                <input type="password" id="login-password" placeholder="Password" required>
+                <button type="submit" class="btn">Start Game</button>
+            </form>
+            <p>Don't have an account? <a href="#" onclick="toggleAuth()">Register</a></p>
+        </div>
+
+        <div class="card form-box" id="register-box">
+            <h2>Register</h2>
+            <form id="register-form">
+                <input type="text" id="reg-username" placeholder="Username" required>
+                <input type="email" id="reg-email" placeholder="Email" required>
+                <input type="password" id="reg-password" placeholder="Password" required>
+                <button type="submit" class="btn">Register & Play</button>
+            </form>
+            <p>Already have an account? <a href="#" onclick="toggleAuth()">Login</a></p>
+        </div>
+    </div>
+    
+    <script src="{{ url_for('static', filename='js/auth.js') }}"></script>
+</body>
+</html>

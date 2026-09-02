@@ -8,34 +8,55 @@ export class MouseAdapter {
     this.detach();
     this.attachedElement = element;
 
-    element.addEventListener('mousemove', this.onMouseMove);
+    element.addEventListener('mousemove', this.onMouseMove, { passive: true });
     element.addEventListener('mousedown', this.onMouseDown);
-    element.addEventListener('mouseup', this.onMouseUp);
+    window.addEventListener('mouseup', this.onMouseUp);
 
+    // Touch events for mobile screens
     element.addEventListener('touchmove', this.onTouchMove, { passive: false });
     element.addEventListener('touchstart', this.onTouchStart, { passive: false });
-    element.addEventListener('touchend', this.onTouchEnd);
+    window.addEventListener('touchend', this.onTouchEnd);
+    window.addEventListener('touchcancel', this.onTouchEnd);
   }
 
   public detach() {
     if (!this.attachedElement) return;
     this.attachedElement.removeEventListener('mousemove', this.onMouseMove);
     this.attachedElement.removeEventListener('mousedown', this.onMouseDown);
-    this.attachedElement.removeEventListener('mouseup', this.onMouseUp);
+    window.removeEventListener('mouseup', this.onMouseUp);
 
     this.attachedElement.removeEventListener('touchmove', this.onTouchMove);
     this.attachedElement.removeEventListener('touchstart', this.onTouchStart);
-    this.attachedElement.removeEventListener('touchend', this.onTouchEnd);
+    window.removeEventListener('touchend', this.onTouchEnd);
+    window.removeEventListener('touchcancel', this.onTouchEnd);
     this.attachedElement = null;
   }
 
+  private getElementCoordinates(clientX: number, clientY: number): { x: number; y: number } {
+    if (!this.attachedElement) return { x: clientX, y: clientY };
+
+    const rect = this.attachedElement.getBoundingClientRect();
+    const canvas = this.attachedElement as HTMLCanvasElement;
+
+    // Accurate canvas scale mapping for responsive and Retina / high-DPI viewports
+    const scaleX = canvas.width && rect.width > 0 ? canvas.width / rect.width : 1;
+    const scaleY = canvas.height && rect.height > 0 ? canvas.height / rect.height : 1;
+
+    return {
+      x: (clientX - rect.left) * scaleX,
+      y: (clientY - rect.top) * scaleY,
+    };
+  }
+
   private onMouseMove = (e: MouseEvent) => {
-    inputManager.updateRawInput(e.clientX, e.clientY, this.isMouseDown, 'mouse');
+    const coords = this.getElementCoordinates(e.clientX, e.clientY);
+    inputManager.updateRawInput(coords.x, coords.y, this.isMouseDown, 'mouse');
   };
 
   private onMouseDown = (e: MouseEvent) => {
     this.isMouseDown = true;
-    inputManager.updateRawInput(e.clientX, e.clientY, true, 'mouse');
+    const coords = this.getElementCoordinates(e.clientX, e.clientY);
+    inputManager.updateRawInput(coords.x, coords.y, true, 'mouse');
   };
 
   private onMouseUp = () => {
@@ -45,18 +66,20 @@ export class MouseAdapter {
   };
 
   private onTouchMove = (e: TouchEvent) => {
-    e.preventDefault();
+    if (e.cancelable) e.preventDefault();
     if (e.touches.length > 0) {
       const touch = e.touches[0];
-      inputManager.updateRawInput(touch.clientX, touch.clientY, true, 'mouse');
+      const coords = this.getElementCoordinates(touch.clientX, touch.clientY);
+      inputManager.updateRawInput(coords.x, coords.y, true, 'mouse');
     }
   };
 
   private onTouchStart = (e: TouchEvent) => {
-    e.preventDefault();
+    if (e.cancelable) e.preventDefault();
     if (e.touches.length > 0) {
       const touch = e.touches[0];
-      inputManager.updateRawInput(touch.clientX, touch.clientY, true, 'mouse');
+      const coords = this.getElementCoordinates(touch.clientX, touch.clientY);
+      inputManager.updateRawInput(coords.x, coords.y, true, 'mouse');
     }
   };
 

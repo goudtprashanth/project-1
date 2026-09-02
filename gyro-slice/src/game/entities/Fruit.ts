@@ -55,23 +55,29 @@ export function createFruit(
   speedMultiplier: number = 1.0
 ): FruitEntity {
   const config = FRUIT_CONFIGS[type];
-  const margin = 100;
-  const x = margin + Math.random() * (canvasWidth - margin * 2);
+  
+  // Responsive margin and scale for mobile & desktop
+  const margin = Math.max(30, Math.min(100, canvasWidth * 0.12));
+  const minX = margin;
+  const maxX = Math.max(margin + 50, canvasWidth - margin);
+  const x = minX + Math.random() * (maxX - minX);
   const y = canvasHeight + config.radius;
 
-  // Arc physics parameters
+  // Target trajectory peak proportionally inside upper 15% - 40% of viewport
   const targetX = canvasWidth * 0.2 + Math.random() * (canvasWidth * 0.6);
-  const targetY = canvasHeight * 0.15 + Math.random() * (canvasHeight * 0.3);
+  const targetY = canvasHeight * 0.15 + Math.random() * (canvasHeight * 0.25);
 
-  // Calculate required initial velocity for parabolic trajectory
-  const gravity = 850; // px/s^2
-  const peakHeight = canvasHeight - targetY;
+  const gravity = Math.max(650, canvasHeight * 1.15); // Responsive gravity px/s^2
+  const peakHeight = Math.max(200, canvasHeight - targetY);
   const vy = -Math.sqrt(2 * gravity * peakHeight) * speedMultiplier;
   const timeToPeak = -vy / gravity;
 
   const dx = targetX - x;
   const vx = (dx / (timeToPeak * 1.8)) * (0.8 + Math.random() * 0.4);
   const vrot = (Math.random() - 0.5) * 4; // Radians per sec
+
+  // Scale radius slightly for compact mobile screens
+  const scale = canvasWidth < 480 ? 0.85 : 1.0;
 
   return {
     id: `fruit_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
@@ -82,7 +88,7 @@ export function createFruit(
     vy,
     rotation: Math.random() * Math.PI * 2,
     vrot,
-    radius: config.radius,
+    radius: config.radius * scale,
     scoreValue: config.scoreValue,
     sliced: false,
   };

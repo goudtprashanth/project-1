@@ -162,5 +162,5 @@ io.on('connection', (socket: Socket) => {
 
 const PORT = process.env.PORT || 3001;
 httpServer.listen(PORT, () => {
-  console.log(`[GYRO SLICE SERVER] Running on port ${PORT}`);
+  console.log(`[FRUITS RUSH SERVER] Running on port ${PORT}`);
 });

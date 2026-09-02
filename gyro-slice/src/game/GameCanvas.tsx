@@ -15,25 +15,40 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({ onEngineReady, onStateUp
     if (!canvasRef.current) return;
 
     const canvas = canvasRef.current;
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    
+    // Set actual responsive dimensions
+    const updateSize = () => {
+      const width = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+      const height = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      canvas.width = Math.round(width);
+      canvas.height = Math.round(height);
+      if (engineRef.current) {
+        engineRef.current.resize(canvas.width, canvas.height);
+      }
+    };
+
+    updateSize();
 
     const engine = new GameEngine(canvas);
     engine.setOnStateUpdate(onStateUpdate);
     engineRef.current = engine;
 
-    // Attach mouse adapter for debug/fallback interactions
+    // Attach mouse & touch adapter
     mouseAdapter.attach(canvas);
     onEngineReady(engine);
 
-    const handleResize = () => {
-      engine.resize(window.innerWidth, window.innerHeight);
-    };
-
-    window.addEventListener('resize', handleResize);
+    window.addEventListener('resize', updateSize);
+    window.addEventListener('orientationchange', updateSize);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', updateSize);
+    }
 
     return () => {
-      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('resize', updateSize);
+      window.removeEventListener('orientationchange', updateSize);
+      if (window.visualViewport) {
+        window.visualViewport.removeEventListener('resize', updateSize);
+      }
       mouseAdapter.detach();
       engine.stop();
     };
@@ -42,7 +57,7 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({ onEngineReady, onStateUp
   return (
     <canvas
       ref={canvasRef}
-      className="w-full h-full block cursor-crosshair touch-none select-none"
+      className="w-full h-full block cursor-crosshair touch-none select-none overscroll-none"
     />
   );
 };

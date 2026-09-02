@@ -16,9 +16,9 @@ export class InputManager {
 
   private listeners: Set<InputCallback> = new Set();
   private bladeTrail: BladePoint[] = [];
-  private maxTrailPoints: number = 18;
-  private maxTrailAgeMs: number = 220;
-  private smoothingFactor: number = 0.35; // Exponential moving average
+  private maxTrailPoints: number = 20;
+  private maxTrailAgeMs: number = 200;
+  private smoothingFactor: number = 0.85; // High responsiveness by default
   private activeSource: ControlMode = 'mouse';
 
   constructor() {
@@ -30,6 +30,15 @@ export class InputManager {
     this.activeSource = mode;
     this.currentInput.source = mode;
     this.clearTrail();
+
+    // Mode-specific responsiveness tuning
+    if (mode === 'mouse') {
+      this.smoothingFactor = 0.95; // Instantaneous touch/mouse
+    } else if (mode === 'gyro') {
+      this.smoothingFactor = 0.65;
+    } else {
+      this.smoothingFactor = 0.55; // Camera landmarks
+    }
   }
 
   public getControlMode(): ControlMode {
@@ -37,14 +46,13 @@ export class InputManager {
   }
 
   public setSmoothing(factor: number) {
-    this.smoothingFactor = Math.max(0.05, Math.min(1.0, factor));
+    this.smoothingFactor = Math.max(0.1, Math.min(1.0, factor));
   }
 
   public updateRawInput(x: number, y: number, active: boolean, source?: ControlMode) {
     const now = performance.now();
     const inputSource = source || this.activeSource;
 
-    // Apply smoothing if active
     let smoothX = x;
     let smoothY = y;
 
@@ -56,7 +64,7 @@ export class InputManager {
     const dx = smoothX - this.currentInput.x;
     const dy = smoothY - this.currentInput.y;
     const dt = Math.max(1, now - this.currentInput.timestamp);
-    const speed = Math.sqrt(dx * dx + dy * dy) / (dt / 1000); // pixels per sec
+    const speed = Math.sqrt(dx * dx + dy * dy) / (dt / 1000); // px/s
 
     this.currentInput = {
       x: smoothX,

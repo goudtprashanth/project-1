@@ -1,4 +1,4 @@
-import { FruitEntity, BombEntity, GameStatus, ControlMode } from '../../types/game';
+import { FruitEntity, BombEntity, GameStatus } from '../../types/game';
 import { inputManager } from '../../controllers/InputManager';
 import { CollisionEngine } from './Collision';
 import { Spawner } from './Spawner';
@@ -43,7 +43,7 @@ export class GameEngine {
 
   // Combo timer
   private lastSliceTime: number = 0;
-  private comboWindowMs: number = 500;
+  private comboWindowMs: number = 550;
   private currentSliceComboCount: number = 0;
 
   // Callbacks for React state synchronization
@@ -51,7 +51,7 @@ export class GameEngine {
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
-    const context = canvas.getContext('2d');
+    const context = canvas.getContext('2d', { alpha: false });
     if (!context) throw new Error('Could not get 2D context');
     this.ctx = context;
   }
@@ -124,7 +124,8 @@ export class GameEngine {
   }
 
   private loop = (now: number) => {
-    const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+    // Frame-rate independent delta time clamped between 1ms and 33ms
+    const dt = Math.min(0.033, Math.max(0.001, (now - this.lastTime) / 1000));
     this.lastTime = now;
 
     if (this.status === 'playing') {
@@ -139,7 +140,7 @@ export class GameEngine {
   private update(now: number, dt: number) {
     const width = this.canvas.width;
     const height = this.canvas.height;
-    const gravity = 850;
+    const gravity = Math.max(650, height * 1.15); // Responsive gravity
 
     // Reset slice combo if window expired
     if (this.currentSliceComboCount > 0 && now - this.lastSliceTime > this.comboWindowMs) {
@@ -223,7 +224,8 @@ export class GameEngine {
     const bladeTrail = inputManager.getBladeTrail();
     const currentInput = inputManager.getCurrentInput();
 
-    if (currentInput.active && bladeTrail.length >= 2 && currentInput.speed > 80) {
+    // Responsive slicing trigger: requires active input and minimum movement
+    if (currentInput.active && (bladeTrail.length >= 2 || currentInput.speed > 25)) {
       // Test Fruits
       for (const f of this.fruits) {
         if (f.sliced) continue;
@@ -352,7 +354,7 @@ export class GameEngine {
     // Subtle neon grid lines
     this.ctx.strokeStyle = 'rgba(30, 41, 59, 0.4)';
     this.ctx.lineWidth = 1;
-    const gridSize = 60;
+    const gridSize = Math.max(40, Math.min(60, width / 20));
     for (let x = 0; x < width; x += gridSize) {
       this.ctx.beginPath();
       this.ctx.moveTo(x, 0);
